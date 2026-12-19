@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>云岭声器 · 唱片馆</title><meta name="theme-color" content="#f8f7f3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='19' fill='%2327332d'/%3E%3Ccircle cx='20' cy='20' r='7' fill='%23f6e8cf'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--paper:#f8f7f3;--text:#1d1c19;--accent:#245746;--pale:#dce6d6;--rule:rgba(34,30,18,.28);--song:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;--latin:"Times New Roman",Georgia,serif;--sans:"Helvetica Neue",Arial,"Microsoft YaHei","PingFang SC",sans-serif;--margin:3.5vw;--head:clamp(68px,9.3svh,100px)}
+html{background:var(--paper);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;scrollbar-gutter:auto}
+body,p,h1,h2,h3,figure{margin:0}
+body[data-view=home]{overflow:hidden;overscroll-behavior:none}
+button,a,input{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;justify-content:center;align-items:center;cursor:pointer;background:none;border:0;padding:0;line-height:1.4}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+button:hover,a:hover{color:var(--accent)}
+img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
+svg{display:block}.icon{width:21px;height:21px;stroke-width:1.65;stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round;flex:none;pointer-events:none}.defs{position:absolute;width:0;height:0}
+[hidden]{display:none!important}
+#head{width:100%;height:var(--head);display:grid;align-items:center;grid-template-columns:1fr auto 1fr;position:sticky;top:0;z-index:9;padding:0 var(--margin);background:var(--paper);font-size:.94rem}
+.wordmark{font:800 clamp(1.36rem,1.8vw,2rem)/1 var(--song);letter-spacing:.065em;justify-self:start;gap:.35em;white-space:nowrap}.wordmark svg{width:1.65em;height:1.52em}
+#head nav{display:flex;align-items:center;gap:clamp(25px,3.2vw,65px);font-weight:500}
+nav button{position:relative;padding:.7em 0;letter-spacing:.065em}
+nav button:after{content:"";position:absolute;bottom:1px;left:50%;background:var(--text);border-radius:50%;width:5px;height:5px;transform:translateX(-50%) scale(0);transition:transform .35s}
+nav button[aria-current]:after{transform:translateX(-50%)}
+#catalogBtn{justify-self:end;gap:10px;padding-block:10px}#catalogBtn .icon{width:19px}
+#home,#stage{position:absolute;inset:0;overflow:hidden;user-select:none}
+#home{height:100svh}
+#stage{touch-action:none;cursor:grab}#shelf{position:absolute;inset:0}
+#stage.drag,#stage.drag *{cursor:grabbing!important;transition-duration:0s!important}
+#description{position:absolute;top:calc(var(--head) + clamp(6px,3.6svh,65px));left:var(--margin);width:clamp(245px,20vw,385px);pointer-events:none}
+#description .eyeline{font:500 clamp(.875rem,1.65vh,1.06rem) var(--song);letter-spacing:.22em;display:flex;align-items:baseline;gap:16px;color:var(--accent)}
+.counter{font:italic 1.23em var(--latin);letter-spacing:.02em;color:var(--text)}
+.counter em{font-size:.83em;color:#76756e}
+#description h1{font:500 clamp(2.85rem,min(5.1vw,8.4vh),6.9rem)/1.3 var(--song);letter-spacing:-.03em;margin:.12em 0 .24em -.05em;white-space:nowrap}
+.fact{border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:20px;font-size:clamp(.875rem,1vw,1.06rem);align-items:baseline;padding:.48em 0;line-height:1.4}
+.fact>span{color:#625f59}.fact b{font-weight:500}
+.enter{margin-top:clamp(8px,1.85vh,24px);display:inline-flex;gap:.6em;border-bottom:1px solid;padding-bottom:4px;font-size:.96rem;font-weight:500;align-items:center;pointer-events:auto}
+.enter .icon{width:19px}
+#help{display:flex;align-items:center;gap:8px;position:absolute;bottom:4.25svh;left:var(--margin);font-size:.875rem;color:#544f48;pointer-events:none}
+#help svg{height:19px}
+#shelf .disc{display:block;position:absolute;transform-origin:50% 50%;width:var(--diam);height:var(--diam);left:50%;top:var(--mid);margin-left:calc(var(--diam) / -2);margin-top:calc(var(--diam) / -2);border-radius:50%;transition:transform .82s cubic-bezier(.21,.79,.22,1),opacity .4s;outline-offset:10px;container-type:inline-size}
+.disc{isolation:isolate;position:relative;aspect-ratio:1;border-radius:50%;flex:none;user-select:none;container-type:inline-size}
+.cd{position:absolute;inset:0;overflow:hidden;border-radius:50%;pointer-events:none;background:conic-gradient(#c8c7c4,#eae7e1,#9b9492,#e1dfd8,#b4bac3,#666765,#fafafa,#6d706e,#ced3d6,#fff,#939494,#e2dfdf,#c8c7c4);box-shadow:inset 0 0 0 1px #5555,0 .48cqw .14cqw -.1cqw #35322f94,0 .85cqw 1cqw -.35cqw #39271c44,0 2.5cqw 4cqw -2cqw #382a2124;transition:transform .48s}
+.cd,.hub{mask:radial-gradient(circle at center,transparent 0 9.45%,black 9.78%)}
+.face{position:absolute;inset:.64%;border-radius:50%;overflow:hidden;isolation:isolate;color:var(--label);background:var(--ground);animation:turn 38s linear infinite paused}
+@keyframes turn{to{transform:rotate(360deg)}}
+.playing .active .face{animation-play-state:running}
+.surface{position:absolute;inset:0;opacity:.85;mix-blend-mode:soft-light;background:radial-gradient(ellipse at 75% 86%,#03000086,transparent 60%),linear-gradient(157deg,#fff8,transparent 36%,#0003)}
+.texture{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.64' d='M0 0h160v160H0z'/%3E%3C/svg%3E");opacity:.29;mix-blend-mode:overlay}
+.record-art{position:absolute;max-width:none;left:50%;top:50%;width:var(--aw);transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r));filter:drop-shadow(.3cqw .48cqw .4cqw #1305052e)}
+.water{position:absolute;width:100%;inset:0;object-fit:cover;height:100%;mix-blend-mode:luminosity;opacity:.14}
+.label{position:absolute;inset:0;overflow:visible;width:100%;height:100%;fill:currentColor;stroke:none}
+.reflex,.hub,.silk{position:absolute;inset:0;border-radius:50%}
+.reflex{opacity:.56;background:conic-gradient(from 28deg,transparent 0deg,#fffded27 24deg,transparent 52deg,#08060827 63deg,transparent 83deg,#ffffef36 127deg,transparent 146deg,#100b030a 187deg,#c9fbfd2e 211deg,#fff7e35c 226deg,transparent 247deg,#12081016 283deg,#fff4d23a 315deg,transparent 350deg);box-shadow:inset 0 0 .7cqw .3cqw #fff7}
+.silk{background:repeating-radial-gradient(circle,#fff1 0,transparent .125cqw,transparent .33cqw);opacity:.26}
+.hub{inset:37%;border:1px solid #433f3a99;box-shadow:0 0 0 .24cqw #fefff986,0 0 0 .42cqw #15151356;mask:none;background:radial-gradient(closest-side,transparent 49%,#54534f 50%,#b3b5b4 52%,#fff 54%,#9fa19f 56%,#cccaca66 62%,transparent 63%,#e8e6d933 75%,#fff5 76%,#635e5b99 77%,transparent 79%,#8888 95%,#fff8 99%),conic-gradient(from 45deg,#b0ada7,#e8e8e8,#a3a6a5,#c9c9c9,#88898b,#ededec,#afb2b7,#edebea,#a6a6a6,#dedddc,#b0ada7)}
+.ring{position:absolute;pointer-events:none;width:114%;height:114%;inset:-7%;overflow:visible;fill:none;stroke:#221e1c;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:3400;stroke-dashoffset:3400;opacity:0}
+.active .ring{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 1.3s .26s ease-out,opacity .2s .23s}
+@media(hover:hover){#shelf .disc:hover .cd{transform:scale(1.022)}#shelf .disc:active .cd{transform:scale(.99)}}
+#player{position:fixed;z-index:7;left:0;right:0;bottom:0;display:flex;align-items:center;gap:clamp(20px,4vw,90px);height:88px;padding:0 var(--margin);background:var(--paper);border-top:1px solid var(--rule)}
+.now{display:flex;align-items:start;flex-direction:column;flex-shrink:0;gap:4px;text-align:left}
+.now strong{font:600 1.2rem/1.4 var(--song);letter-spacing:.04em}
+.now small{font-size:.85rem;color:#615f58}
+#controls,.mixer,#timeline{display:flex;align-items:center}
+#controls{gap:14px;flex-shrink:0}#controls button,.mixer button{width:38px;height:42px;transition:transform .24s}
+#controls button:hover{transform:scale(1.09)}
+#controls #start{width:48px;height:48px;border-radius:50%;color:var(--paper);background:var(--text)}
+#controls #start:hover{background:var(--accent)}
+#start .icon{width:22px;height:22px}
+#timeline{gap:14px;flex:1}
+time{font:normal .81rem/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.035em;color:#474540}
+.track{position:relative;flex:1;height:36px;display:grid;align-items:center}
+#wave{width:100%;display:flex;height:26px;align-items:center;justify-content:space-between}
+#wave b{width:.53%;min-height:2px;background:#c4c2bb;border-radius:1px}
+#wave b.heard{background:var(--accent)}
+input[type=range]{appearance:none;-webkit-appearance:none;margin:0;cursor:pointer;background:transparent;touch-action:pan-y}
+#seek{position:absolute;inset:0;width:100%;height:100%;opacity:0}#seek:focus-visible{opacity:1}
+#timeline .track:after{content:"";position:absolute;height:26px;width:1.5px;left:var(--played,0);background:var(--accent);pointer-events:none}
+.mixer{gap:6px}
+#volume{width:80px;height:32px;background:linear-gradient(to right,var(--text) var(--vol,70%),#bab8b1 var(--vol,70%)) center/100% 2px no-repeat}
+#volume::-webkit-slider-thumb{appearance:none;background:var(--text);width:10px;height:10px;border-radius:50%}
+#volume::-moz-range-thumb{background:var(--text);width:10px;height:10px;border-radius:50%;border:none}
+#repeatBtn{position:relative;margin-right:12px}
+#repeatBtn[aria-pressed=true]:after{content:"1";font:bold 10px Arial;position:absolute}
+body[data-view=home] #player{width:min(390px,37vw);max-width:94vw;left:50%;right:auto;bottom:3.35svh;transform:translateX(-50%);display:flex;flex-direction:column;border:none;height:auto;background:none;padding:0;gap:clamp(7px,1.15svh,18px)}
+body[data-view=home] .now{align-items:center}
+body[data-view=home] #by{display:none}
+body[data-view=home] .now strong{white-space:nowrap;font:600 clamp(1.55rem,min(2.15vw,3.65vh),2.45rem)/1.45 var(--song);letter-spacing:.07em}
+body[data-view=home] #timeline{width:100%;order:1;flex:auto}
+body[data-view=home] #controls{gap:clamp(16px,2vw,36px);order:2}
+body[data-view=home] #start{width:clamp(42px,6svh,62px);height:clamp(42px,6svh,62px)}
+body[data-view=home] .mixer{position:absolute;right:calc(50% - 50vw + var(--margin));bottom:-2px}
+#notice{position:fixed;z-index:22;bottom:110px;left:50%;background:var(--text);padding:12px 20px;color:white;pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:.2s;text-align:center;max-width:90vw;min-width:max-content;font-size:.9rem}
+#notice.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:none;color:var(--text);padding:0;background:var(--paper);max-height:none;overscroll-behavior:contain}
+dialog::backdrop{background:#18141068;backdrop-filter:blur(4px)}
+html:has(dialog[open]){overflow:hidden}
+#catalog{width:min(485px,96vw);max-width:100%;height:100dvh;margin:0;padding:0 clamp(21px,3vw,45px) 20px}
+#catalog[open]{animation:slide .42s cubic-bezier(.2,.7,.2,1)}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+.drawerTitle,.viewHead{display:flex;align-items:center;justify-content:space-between}
+.drawerTitle{height:110px}
+.drawerTitle h2{font:600 2rem var(--song)}
+.drawerTitle button,.viewHead button{min-width:40px;min-height:44px}
+#entries .row{display:flex;align-items:center;gap:15px;width:100%;border-top:1px solid var(--rule);padding:clamp(13px,2.25vh,24px) 0;text-align:left;justify-content:flex-start}
+.row .disc{width:clamp(52px,8.4vh,94px);pointer-events:none}
+.row span{display:block;flex:1}.row strong{display:block;font:600 1.18rem var(--song);white-space:nowrap}
+.row small{display:block;font-size:.875rem;color:#6c665c;margin-top:6px}
+.row time{margin-left:auto}.row.selected strong{color:var(--accent)}
+.row.selected time{font-weight:bold;color:var(--accent)}
+.row.selected:before{content:'';position:absolute;width:6px;height:6px;margin-left:-15px;border-radius:50%;background:var(--accent)}
+#viewer{margin:0;width:100vw;max-width:100vw;height:100dvh;background:#1d1b19;color:white;overflow:hidden}
+.viewHead{gap:28px;height:60px;padding:0 var(--margin);font-size:.94rem}
+.viewHead span{margin-right:auto}.viewHead button:hover{color:#f3d4b2}
+#light{overflow:auto;height:calc(100% - 60px);display:flex;align-items:flex-start;overscroll-behavior:contain}
+#light img{object-fit:contain;max-width:100%;max-height:100%;margin:auto;cursor:zoom-in}
+#light.zoom img{max-width:none;max-height:none;min-width:min(1200px,160vw);cursor:zoom-out}
+@media(min-width:760px) and (max-height:760px){
+ #description{top:calc(var(--head) + 8px)}#description h1{font-size:clamp(2.3rem,7.85vh,4rem);margin:.06em 0 .17em}
+ .fact{padding:.28em 0}.enter{margin-top:8px;font-size:.9rem}
+ body[data-view=home] #player{bottom:2.75svh;gap:6px}#wave{height:21px}.track{height:30px}
+}
+@media(min-width:760px) and (max-height:635px){
+ :root{--head:54px}#description{top:62px}.fact:nth-child(3){display:none}.fact{padding:.14em 0}
+ #description h1{font-size:2.2rem}body[data-view=home] #player{gap:3px}body[data-view=home] .now strong{font-size:1.25rem}
+ #help{font-size:.8rem}
+}
+@media(max-width:1000px){
+ #player{gap:24px}.mixer{gap:0}#volume{width:63px}#repeatBtn{margin-right:0}
+ #description{width:min(235px,29vw)}#controls{gap:6px}
+}
+@media(max-width:759px),(max-aspect-ratio:84/100){
+ :root{--margin:5vw;--head:70px}
+ #head{font-size:.875rem;grid-template-columns:1fr auto auto;gap:5vw}
+ #head nav{gap:4vw}#head nav button:first-child,#catalogBtn span{display:none}
+ .wordmark{font-size:clamp(1.125rem,4.2vw,1.6rem)}#catalogBtn{width:26px;justify-self:end}#catalogBtn .icon{width:21px}
+ #description{top:calc(var(--head) + 1.6svh);width:calc(100% - 2 * var(--margin))}
+ #description .eyeline{font-size:.875rem;gap:10px}#description h1{font-size:clamp(2.7rem,9vw,4rem);margin:.06em 0 .22em}
+ #description .facts{display:flex;align-items:center;gap:12px}
+ .fact{padding:0;border:0}.fact span,.fact:last-child{display:none}.fact+.fact{border-left:1px solid var(--rule);padding-left:12px}
+ .enter{position:absolute;bottom:0;right:0;font-size:.875rem}
+ #help{display:none}#volume{display:none}
+ #player{height:92px;padding:12px var(--margin) max(env(safe-area-inset-bottom),14px);gap:10px;justify-content:space-between}
+ 
+ body:not([data-view=home]) #timeline time,body:not([data-view=home]) #wave,body:not([data-view=home]) .mixer{display:none}
+ body:not([data-view=home]) .track{height:24px;background:linear-gradient(to right,var(--accent) var(--played,0),#d5d2cb var(--played,0)) center/100% 3px no-repeat}
+ body:not([data-view=home]) .track:after{width:9px!important;height:9px!important;border-radius:50%;margin-left:-4px}
+ body:not([data-view=home]) .now strong{font-size:1rem}
+ body[data-view=home] #player{width:min(84vw,450px);bottom:calc(4vh + env(safe-area-inset-bottom));gap:1vh;padding:0}
+ body[data-view=home] .mixer{width:100%;display:flex;justify-content:space-between;left:0;bottom:0;pointer-events:none}
+ .mixer button{pointer-events:auto}.mixer .icon{width:20px}
+ body[data-view=home] #controls{gap:16px}
+ body[data-view=home] #start{height:54px;width:54px}
+ body[data-view=home] .now strong{font-size:clamp(1.5rem,5vw,2rem)}
+ .viewHead{font-size:.83rem;gap:10px}
+}
+@media(max-width:480px){#head nav button:nth-child(3){letter-spacing:0}#head{gap:3.5vw}.wordmark svg{height:32px}#head nav{gap:3vw}}
+@media(max-width:360px){.wordmark{letter-spacing:0}.wordmark svg{display:none}#controls button{width:30px}#description h1{font-size:2.2rem}}
+@media(max-height:640px) and (max-width:759px){
+ :root{--head:54px}
+ #description{top:var(--head)}#description h1{font-size:2rem}body[data-view=home] #player{bottom:1svh;gap:1px}body[data-view=home] #start{width:42px;height:42px}
+}
+@media(max-height:485px) and (min-aspect-ratio:125/100){
+ :root{--head:48px}
+ #description{top:56px;width:30vw}.fact:nth-child(n+2),#help,.mixer{display:none!important}
+ #description h1{font-size:1.85rem}.enter{position:static}
+ body[data-view=home] #player{width:65vw;flex-direction:row;align-items:center;gap:12px;bottom:2svh}body[data-view=home] .now strong{font-size:1.1rem}
+ body[data-view=home] #controls{gap:6px;order:1}body[data-view=home] #timeline{order:2;flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::after,*::before{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+}
+#light.zoom img{cursor:grab}#light.zoom img:active{cursor:grabbing}
+#shelf .disc:not(.active) .face{animation:none}
+#viewer #zoomBtn{white-space:nowrap}
+#reader,#head{overflow-anchor:none}
+@media(max-width:759px),(max-aspect-ratio:84/100){
+ body:not([data-view=home]) #player #timeline{position:absolute;top:-12px;left:0;width:100%;height:24px;gap:0}
+}
+@media(max-height:485px) and (min-aspect-ratio:125/100){
+ #head{background:var(--paper)}
+ body[data-view=home] #player{width:83vw}
+}
+
+
+#reader{padding:0 var(--margin) 138px;outline:none}
+body:not([data-view=home]) #head{border-bottom:1px solid #27201623}
+#reader article{max-width:1620px;margin:0 auto}
+#reader .subnav{display:flex;justify-content:space-between;align-items:center;height:55px;font-size:.9rem}
+.subnav span{letter-spacing:.12em;font-family:var(--song);color:var(--tone);font-weight:600}
+.subnav button,.projectFoot button{padding:5px 0;border-bottom:1px solid transparent}
+.subnav button:hover,.projectFoot button:hover{border-color:currentColor}
+#reader .opening{display:flex;align-items:center;flex-direction:column;text-align:center;padding:clamp(18px,4vh,65px) 0 clamp(22px,4.7vh,68px)}
+#reader .overline{letter-spacing:.25em;font:500 1.2rem/1.55 var(--song);color:var(--tone);margin-right:-.25em}
+#reader h1{font:500 clamp(4rem,8.2vw,10.75rem)/1.26 var(--song);letter-spacing:.04em;margin:.1em 0 .17em .04em}
+#reader .opening p{font:400 clamp(1.06rem,1.55vw,1.85rem)/1.7 var(--song);letter-spacing:.07em;margin-inline:auto;text-wrap:balance}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule);font-size:.94rem;padding:15px 0}
+.spec div,.metaRow{display:flex;align-items:baseline;justify-content:space-between}
+.spec div+div{border-left:1px solid var(--rule);padding-left:3vw}
+.spec div:not(:last-child){padding-right:3vw}
+.spec span,.metaRow span{color:#68645e;font-size:.875rem}
+.actions{display:flex;align-items:center;justify-content:center;gap:4vw;padding:clamp(30px,5.2vh,72px) 0 clamp(42px,6.5vh,90px)}
+.actions button,.listen{font-size:1rem;border-bottom:1px solid currentColor;gap:10px;padding:0 0 .45rem;letter-spacing:.08em}
+.actions .icon,.listen .icon{width:18px;height:18px}
+.heroRow,.culture,.print,.musicStory,.projectSplit{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:8vw;margin-bottom:clamp(80px,10vw,185px)}
+.pic,.printZoom{position:relative;width:100%;display:block;cursor:zoom-in;overflow:hidden;background:#efede7}
+.pic img,.printZoom img{width:100%;height:auto;transition:transform .65s cubic-bezier(.24,.72,.3,1)}
+.pic:hover img,.printZoom:hover img{transform:scale(1.028)}
+.pic .icon,.printZoom .icon{position:absolute;right:14px;top:14px;padding:9px;width:38px;height:38px;border-radius:50%;background:var(--paper);color:var(--text);transition:transform .25s}
+.pic:hover .icon,.printZoom:hover .icon{transform:scale(1.1)}
+figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#554f48;font-size:.875rem;margin-top:13px;line-height:1.55}
+figcaption small{font:inherit;color:#746e66;font-size:.8125rem}
+#reader h2{font:550 clamp(2rem,3.4vw,4rem)/1.45 var(--song);margin:.28em 0 .53em;letter-spacing:.025em}
+#reader .copy p,.projectSplit p{font:400 clamp(1.06rem,1.34vw,1.5rem)/2.05 var(--song);letter-spacing:.035em;text-align:justify;max-width:32em}
+.tag{font-size:.89rem;letter-spacing:.15em;color:var(--tone);font-weight:500}
+.p0 .firstShot .pic,.p3 .firstShot .pic,.p1 .firstShot .pic{height:min(48vw,750px)}
+.p1 .firstShot img,.p3 .firstShot img{height:100%;object-fit:cover;object-position:50% 57%}
+.p1 .firstShot img{object-position:50% 91%}
+.p0 .firstShot .pic{background:var(--tint)}
+.p0 .firstShot img{height:100%;object-fit:contain;mix-blend-mode:multiply;transform:rotate(28deg) scale(1.06)}
+.passage{padding-right:5vw}
+.musicStory{grid-template-columns:.85fr 1.3fr;gap:6%;background:var(--tint);padding:0 7% 0 4%;overflow:hidden}
+.soundPlate{position:relative;width:100%;aspect-ratio:1/1;transform:rotate(-10deg);align-self:end;top:9%}
+.musicDisc{position:absolute;inset:0;width:100%;z-index:2;border-radius:50%}
+.soundPlate .mini{width:100%;transition:transform .5s;pointer-events:none}
+.musicDisc:hover+.mini{transform:translateY(-4%) rotate(7deg)}
+.musicText{padding:clamp(45px,5.8vw,90px) 0}
+.musicText h2{margin-left:-.49em!important;font-size:clamp(1.9rem,3.06vw,3.8rem)!important}
+.musicText .listen{margin-top:2rem}
+.culture{grid-template-columns:1fr 1.23fr;gap:5vw;margin-inline:5vw}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.photos .field{grid-column:1/-1}.photos .inset{grid-column:2;margin-top:0}
+.photos .inset .pic{height:clamp(95px,10vw,186px)}
+.photos .inset img{object-fit:contain;width:100%;height:100%;mix-blend-mode:multiply}
+.wa .pic{padding:8%;background:var(--tint)}
+.p4 .photos .field,.p0 .photos .field{max-width:465px;justify-self:end}
+.p4 .photos,.p0 .photos{display:flex;align-items:start;gap:20px}
+.p4 .inset,.p0 .inset{width:42%;align-self:end;flex-shrink:0}
+.print{border-top:1px solid var(--rule);padding-top:7vw;margin:2vw auto 7vw;grid-template-columns:1fr 1fr;gap:8vw}
+.original .pic,.printZoom{box-shadow:0 12px 24px #2e1c0910}
+.make{padding-right:2vw}.specimen{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:2.3vw 0}
+.swatch .pic{aspect-ratio:1.6;background:#ede9e1;padding:7%}
+.swatch .pic img{height:100%;object-fit:contain;mix-blend-mode:multiply}
+.swatch .pic .icon,.inset .pic .icon,.study .icon{width:27px;height:27px;padding:6px;right:5px;top:5px;opacity:0}
+.swatch .pic:hover .icon,.inset .pic:hover .icon,.study .pic:hover .icon{opacity:1}
+.metaRow{padding:12px 0;border-top:1px solid var(--rule);font-size:.95rem;gap:12px}
+.sources{font-size:.94rem;line-height:1.85;border-block:1px solid var(--rule)}
+.sources summary{cursor:pointer;padding:1.25em 0;list-style:none}
+.sources summary:after{content:'＋';float:right}.sources[open] summary:after{content:'－'}
+.sourceLayout{display:grid;grid-template-columns:1fr 1fr;gap:25px;font-size:.9rem;color:#544f48;padding:15px 0 40px}
+.sourceLayout h3{font-size:1rem;margin-bottom:10px}
+.sourceLayout a{display:block;text-decoration:underline;text-underline-offset:4px;padding:4px 0}
+.nextEntry{display:flex;flex-direction:column;align-items:start;text-align:left;width:100%;height:clamp(200px,23vw,380px);overflow:hidden;position:relative;padding:3vw 5vw 0;border-bottom:1px solid var(--rule)}
+.nextEntry small{font-size:1rem;letter-spacing:.1em}
+.nextEntry strong{font:500 clamp(2.6rem,5vw,6rem)/1.75 var(--song)}
+.nextEntry .disc{position:absolute;top:18%;right:9%;width:35%;transition:transform .65s cubic-bezier(.23,.75,.3,1)}
+.nextEntry:hover .disc{transform:rotate(-14deg) translateY(-8%)}
+#reader .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6vw 3.5vw;margin:2.4vw 0}
+.under{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:19px}
+.under .enter{margin:0;font-size:.875rem;white-space:nowrap;gap:6px}
+.linkHead{flex-direction:column;align-items:start;gap:6px;text-align:left}
+.linkHead h2{font-size:clamp(1.25rem,1.9vw,1.8rem)!important;margin:0!important}.linkHead span{font-size:.875rem}
+#reader .wall .opening,#reader .about .opening{padding:6vw 0 5vw}
+.wall .overline,.about .overline{font-size:1rem!important}
+.intro{padding:5vw 0;text-align:center;font:500 clamp(1.5rem,2.8vw,3rem)/1.65 var(--song);border-top:1px solid var(--rule);margin-bottom:1vw}
+.projectSplit{gap:5vw}.projectSplit p+p{margin-top:18px}.projectSplit>div>p{margin-top:1em}
+.projectSplit>div>small{display:block;font-size:.875rem;margin-top:1.5em;color:#666058}
+.designStep>.copy,.designStep>div>.copy{max-width:760px;margin:0 auto 4vw;text-align:center}
+.designStep .copy p{margin:auto}
+.study{display:grid;grid-template-columns:1fr .85fr 1fr;gap:3vw;align-items:center}
+.objectRef .pic,.drawn .pic{height:38vw;background:#e6e2d7}
+.study .pic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.study>div figure+figure{margin-top:20px}
+.projectFoot{margin-top:6vw;padding:24px 0;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.projectFoot button{border-bottom-color:currentColor}
+@media(max-width:1150px){
+ #reader .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .passage{padding-right:1vw}.heroRow,.culture,.print{gap:5vw}.culture{margin-inline:0}
+ .musicStory{padding-inline:4%}.musicStory .soundPlate{align-self:center;top:0}
+ #reader .copy p,.projectSplit p{font-size:1.04rem;line-height:1.9}
+ .photos .inset{grid-column:1/-1}.p4 .photos,.p0 .photos{display:grid}.photos .inset{width:65%;justify-self:end}
+}
+@media(max-width:759px),(max-aspect-ratio:84/100){
+ #reader{padding-bottom:115px}#reader .opening{padding:30px 0}#reader .opening p{letter-spacing:0;font-size:1rem}
+ #reader h1{font-size:clamp(3rem,13.2vw,5rem);margin-block:.18em .26em}
+ #reader .overline{font-size:1rem}
+ .spec{display:flex;flex-direction:column;border:none;padding:0}.spec div{font-size:.89rem;padding:8px 0!important;border-left:none!important;border-top:1px solid var(--rule)}.spec div:last-child{border-bottom:1px solid var(--rule)}
+ .actions{gap:30px;padding:28px 0 42px}
+ .heroRow,.culture,.print,.musicStory,.projectSplit{display:flex;flex-direction:column;align-items:stretch;gap:32px;margin-bottom:60px}
+ .p0 .firstShot .pic,.p3 .firstShot .pic,.p1 .firstShot .pic{height:100vw;max-height:520px}
+ #reader .copy p,.projectSplit p{font-size:1rem;line-height:1.98}
+ #reader h2{font-size:1.85rem;margin:.25em 0 .45em}
+ .musicStory{flex-direction:column-reverse;padding:32px 7% 0}
+ .musicText{padding:0}.musicText h2{font-size:clamp(1.25rem,5.3vw,1.65rem)!important}.musicStory .soundPlate{width:70%;margin-bottom:-24%}
+ .photos,.p0 .photos,.p4 .photos{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+ .p0 .field,.p4 .field{grid-column:1;width:100%}.inset,.p0 .photos .inset,.p4 .photos .inset{width:100%;grid-column:2;align-self:end}
+ .print{padding-top:45px}.specimen{margin:24px 0}.metaRow{font-size:.875rem}
+ .sourceLayout{grid-template-columns:1fr}.nextEntry{height:160px;padding:10px 0 0}
+ .nextEntry .disc{right:-7%;top:30%;width:45%}.nextEntry strong{font-size:1.85rem}
+ .nextEntry small{font-size:.875rem}
+ #reader .grid{grid-template-columns:1fr;gap:56px;margin:32px auto 16px;max-width:490px}
+ .under .enter{position:static}.under{align-items:center}.under .enter .icon{display:none}
+ #reader .wall .opening,#reader .about .opening{padding:45px 0 30px}
+ #reader .about .overline{font-size:.875rem!important;letter-spacing:.09em}
+ .intro{font-size:1.25rem;margin:18px 0 25px}.projectFoot{font-size:.85rem}
+ .study{grid-template-columns:1fr 1fr;row-gap:24px;margin-top:26px}.study>div{grid-area:2/1/3/3;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:3vw}.study>div figure+figure{margin-top:0}.objectRef .pic,.drawn .pic{height:52vw}
+}
+.versions{position:relative}
+.versions .pic{aspect-ratio:297/421;background:#fff}
+.versions .pic img{height:100%;width:100%;object-fit:contain}
+.tabSwitch{position:absolute;right:0;top:-47px;display:flex;align-items:center;gap:20px}
+.tabSwitch button{padding:3px 0 6px;letter-spacing:.065em;font-size:.95rem;border-bottom:2px solid transparent;color:#655f56}
+.tabSwitch button[aria-pressed=true]{border-color:var(--tone);color:var(--tone);font-weight:600}
+.p4 .photos .field{width:100%;max-width:520px}
+.p1 .photos{display:block}
+.printZoom .icon,.original .pic .icon{right:auto;left:12px;top:12px;background:#f9f7f1b8}
+.p0 .firstShot .pic{overflow:hidden}
+@media(max-width:1000px){.print{padding-top:80px}}
+@media(min-width:760px) and (max-aspect-ratio:84/100){.fact:nth-child(3){display:flex}}
+@media(max-height:485px) and (min-aspect-ratio:125/100){body[data-view=home] #player{bottom:1vh;width:77vw}#description{width:28vw}#description .fact{display:none}#description h1{margin-bottom:.1em}.enter{margin-top:.2em}#description .eyeline{font-size:.78rem}.track{height:26px}#controls #start{width:38px;height:38px}}
+@media(max-width:480px){.p4 .photos .field{grid-column:1/-1;width:100%}}
+
+@media(max-width:760px){.specimen{gap:10px}.tabSwitch button{min-width:44px;min-height:41px}}
+#reader .actions button,.tabSwitch,.subnav,.print,.versions{scroll-margin-top:calc(var(--head) + 55px)}
+.sources summary{scroll-margin-block:110px}
+
+</style>
+</head>
+<body data-view="home">
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 50 42"><g stroke="currentColor" stroke-width="2.3" fill="none" transform="rotate(-32 25 21)"><ellipse cx="25" cy="21" rx="25" ry="15.5"/><ellipse cx="25" cy="21" rx="19" ry="12"/><ellipse cx="25" cy="21" rx="13" ry="8.4"/><ellipse cx="25" cy="21" rx="6.5" ry="4.5" fill="#ae3927" stroke="none"/></g></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M7 5h15M7 12h15M7 19h15M2 5h1M2 12h1M2 19h1"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M6 3.8Q6 2.2 7.4 3L21.2 11.2Q22.4 12 21.2 12.8L7.4 21Q6 21.8 6 20.2Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M4 4H7V20H4zM20.5 4 7 12l13.5 8Z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M17 4h3v16h-3zM3.5 4 17 12 3.5 20Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></symbol>
+<symbol id="read" viewBox="0 0 24 24"><path d="M2 5q5-2.4 10 .6Q17 2.6 22 5v15q-5-2.4-10 .6Q7 17.6 2 20zM12 5.6v15"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zm14-1q4 4 0 8m3-11q6.5 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zm14 0 6 6m-6 0 6-6"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11V9q0-4 4-4h13M17 2l3 3-3 3m4 5v2q0 4-4 4H4m3 3-3-3 3-3"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M10 6v8M6 10h8"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="5.5" y="1.5" width="13" height="21" rx="6.5"/><path d="M12 6v4"/></symbol>
+</svg>
+<header id="head">
+<button data-do="home" class="wordmark" aria-label="云岭声器 · 回到唱片馆"><svg aria-hidden="true"><use href="#logo"/></svg>云岭声器</button>
+<nav aria-label="主导航"><button data-do="home">唱片馆</button><button data-do="gallery">海报展</button><button data-do="about">关于项目</button></nav>
+<button id="catalogBtn" data-do="catalog" aria-haspopup="dialog"><svg class="icon"><use href="#list"/></svg><span>曲目索引</span></button>
+</header>
+<main id="home">
+<div id="stage" aria-label="六张唱片，选择唱片后再次点击阅读图鉴">
+<div id="shelf"></div>
+</div>
+<div id="description" aria-live="polite"></div>
+<div id="help"><svg class="icon"><use href="#mouse"/></svg><span>拖动或滚轮换片</span></div>
+</main>
+<main id="reader" hidden tabindex="-1"></main>
+<footer id="player" aria-label="音乐播放">
+<button class="now" data-do="current" aria-label="打开当前曲目图鉴"><strong id="title"></strong><small id="by"></small></button>
+<div id="controls"><button data-do="prev" aria-label="上一曲" title="上一曲"><svg class="icon"><use href="#prev"/></svg></button>
+<button data-do="play" aria-label="播放" id="start"><svg class="icon"><use href="#play"/></svg></button>
+<button data-do="next" aria-label="下一曲" title="下一曲"><svg class="icon"><use href="#next"/></svg></button></div>
+<div id="timeline"><time id="elapsed">00:00</time><div class="track"><div id="wave"></div><input aria-label="播放进度" type="range" id="seek" min="0" max="100" step="0.1" value="0"></div><time id="duration"></time></div>
+<div class="mixer"><button data-do="repeat" id="repeatBtn" title="列表循环，点击切换至单曲循环" aria-label="单曲循环" aria-pressed="false"><svg class="icon"><use href="#repeat"/></svg></button><button id="speaker" data-do="sound" aria-label="静音"><svg class="icon"><use href="#sound"/></svg></button><input id="volume" aria-label="音量" type="range" min="0" max="1" step=".01" value=".7"></div>
+</footer>
+<dialog id="catalog" aria-label="曲目索引"><div class="drawerTitle"><h2>曲目索引</h2><button data-do="close" aria-label="关闭索引"><svg class="icon"><use href="#close"/></svg></button></div><div id="entries"></div></dialog>
+<dialog id="viewer" aria-label="查看大图"><div class="viewHead"><span id="picCaption"></span><button data-do="zoom" id="zoomBtn">放大</button><button data-do="close" aria-label="关闭大图"><svg class="icon"><use href="#close"/></svg></button></div><div id="light"><img alt="" id="large" data-do="zoom"></div></dialog>
+<div id="notice" role="status"></div><audio id="audio" preload="metadata"></audio>
+<script id="assets" type="application/json">{"draft0":"img/draft0.webp","sound0":"audio/sound0.mp3","poster0":"img/poster0.png","art0":"img/art0.png","pattern0":"img/pattern0.jpg","letter0":"img/letter0.png","photo0-0":"img/photo0-0.jpg","photo0-1":"img/photo0-1.jpg","photo0-2":"img/photo0-2.jpg","draft1":"img/draft1.webp","sound1":"audio/sound1.mp3","poster1":"img/poster1.png","art1":"img/art1.png","pattern1":"img/pattern1.png","letter1":"img/letter1.png","photo1-0":"img/photo1-0.jpg","draft2":"img/draft2.webp","sound2":"audio/sound2.mp3","poster2":"img/poster2.png","art2":"img/art2.png","pattern2":"img/pattern2.png","letter2":"img/letter2.png","photo2-0":"img/photo2-0.jpg","photo2-1":"img/photo2-1.jpg","photo2-2":"img/photo2-2.jpg","draft3":"img/draft3.webp","sound3":"audio/sound3.m4a","poster3":"img/poster3.png","art3":"img/art3.png","pattern3":"img/pattern3.png","letter3":"img/letter3.png","photo3-0":"img/photo3-0.jpg","photo3-1":"img/photo3-1.jpg","photo3-2":"img/photo3-2.jpg","draft4":"img/draft4.webp","sound4":"audio/sound4.mp3","poster4":"img/poster4.png","art4":"img/art4.png","pattern4":"img/pattern4.png","letter4":"img/letter4.png","photo4-0":"img/photo4-0.jpg","photo4-1":"img/photo4-1.jpg","draft5":"img/draft5.webp","sound5":"audio/sound5.mp3","poster5":"img/poster5.png","art5":"img/art5.png","pattern5":"img/pattern5.png","letter5":"img/letter5.png","photo5-0":"img/photo5-0.jpg","photo5-1":"img/photo5-1.jpg","photo5-2":"img/photo5-2.jpg","map":"img/map.jpg"}</script>
+<script>
+'use strict';
+const tracks=[{"people": "傣族", "name": "葫芦丝", "song": "月光下的凤尾竹", "sound": "傣乡之声", "english": "HULUSI", "place": "西双版纳 · 德宏", "type": "吹管乐器", "script": "傣泐文", "motif": "孔雀纹、傣锦菱形纹", "color": "#245746", "light": "#dce6d6", "ink": "#235946", "label": "#fef2d5", "art": [1.115, 3, 0, -1], "bg": "#17483b", "lead": "一口气吹进葫芦，竹管里响起两种声音。", "inst": "把葫芦丝竖起来看，葫芦是容纳气流的气斗，下面并排接着竹管。常见的三管葫芦丝，中间是开有按音孔的主管，两旁是副管。气流吹动簧片，手指在主管上起落，副管可以在旋律下方托住一个长音。", "music": "《月光下的凤尾竹》由倪维德作词、施光南作曲。歌里有月光、竹影和相约的恋人。把人声的旋律交给葫芦丝，长音间轻微的起伏，便像一句话唱到末尾仍舍不得停。", "culture": "在德宏梁河的傣族村寨，人们吹葫芦丝，也讲述它的来历。当地还流传着需要循环换气的古调。沿着村寨走下去，同一件乐器也能在德昂族、阿昌族的音乐生活里听到。", "design": "海报把傣泐文字形中的回环沿竹管排开。傣锦的菱形纹收紧葫芦的腰，孔雀纹里的曲线在下腹舒展开，红与绿也随之分成两段。", "pics": [1, 26, 15], "captions": ["三管葫芦丝实物", "花腰傣服饰 · 玉溪地区服饰参考", "傣文书法"], "credit": ["千图网 · 乐器资料", "行摄玉溪", "快懂百科 · 傣族"], "links": [["云南非遗保护网 · 梁河县葫芦丝之乡", "https://www.ynich.cn/item/102.html"], ["昆明信息港 · 月光下的凤尾竹", "https://m.kunming.cn/news/c/2021-11-26/13405722.shtml"], ["中国非遗网 · 花腰傣服饰", "https://www.ihchina.cn/project_details/23631/"]], "duration": 300.682449, "bins": [34, 50, 59, 47, 46, 43, 51, 46, 68, 54, 59, 60, 59, 54, 59, 58, 61, 90, 63, 57, 60, 64, 65, 80, 64, 77, 76, 77, 96, 84, 90, 61, 75, 76, 83, 75, 73, 77, 63, 78, 67, 77, 80, 77, 70, 76, 81, 72, 81, 80, 91, 83, 62, 68, 75, 86, 70, 90, 75, 92, 82, 76, 87, 86, 78, 72, 70, 77, 77, 71, 72, 82, 67, 81, 81, 73, 86, 82, 63, 78, 75, 82, 92, 56, 87, 78, 82, 77, 78, 79, 64, 63, 90, 100, 94, 69, 77, 73, 78, 76, 83, 73, 81, 80, 76, 100, 79, 52, 59, 46, 23, 4], "peaks": 0.16572334735720168, "error": "", "id": 0, "no": "01"}, {"people": "佤族", "name": "木鼓", "song": "拉木鼓歌", "sound": "阿佤之声", "english": "WOODEN DRUM", "place": "临沧 · 沧源", "type": "打击乐器", "script": "佤文", "motif": "牛头纹、太阳纹、菱形锯齿纹", "color": "#812923", "light": "#eed6be", "ink": "#8a3026", "label": "#fbe2b7", "art": [1.12, 5, -10, 1], "bg": "#ad3727", "lead": "一声领唱，众人应和，脚步也就齐了。", "inst": "木鼓的鼓身取自整段原木。制作者沿木身开出狭长的槽，再从槽口掏空木心。敲击槽口两边的木壁，整段木头就成为发声体。沧源佤族木鼓常成对使用，大小不同，声音也有了对照。", "music": "《拉木鼓歌》唱的是众人合力拉木的场景。把做鼓的木料拉回村寨时，一人起声，众人应和，歌声让大家的步子合在一起。听这首歌时，可以试着跟着反复出现的节奏踏步。", "culture": "在临沧沧源，佤族村寨有自己的木鼓歌场。拉木鼓、迎木鼓入房、敲木鼓等环节都有歌舞相伴。领唱的人起头，众人踩着节拍接上，唱词中也留下了村寨的历史和劳动生活。", "design": "鼓身保留了一整片深色，中央的牛头纹和太阳纹因此格外鲜明。织物上的菱形与锯齿被拆成短小的连续单元，绕鼓身一圈圈排列。", "pics": [2], "captions": ["木鼓舞台表演"], "credit": ["小红书 · X19387959375"], "links": [["中国非遗网 · 沧源佤族木鼓舞", "https://www.ihchina.cn/project_details/12965.html"], ["云南非遗保护网 · 木鼓舞传承人陈改保", "https://www.ynich.cn/news/new/2897.html"]], "duration": 207.359979, "bins": [40, 37, 43, 55, 74, 71, 51, 54, 73, 83, 75, 57, 55, 64, 64, 57, 58, 53, 44, 59, 54, 61, 66, 59, 63, 61, 77, 73, 75, 85, 83, 84, 82, 74, 88, 83, 87, 89, 88, 83, 87, 100, 58, 93, 95, 90, 91, 94, 95, 91, 79, 70, 70, 58, 72, 72, 71, 69, 94, 87, 87, 81, 83, 82, 70, 84, 79, 86, 87, 83, 84, 84, 80, 81, 86, 86, 86, 89, 79, 73, 82, 60, 77, 79, 78, 79, 84, 78, 80, 79, 79, 80, 81, 79, 77, 94, 83, 83, 87, 62, 89, 84, 81, 82, 77, 85, 86, 82, 73, 74, 87, 48], "peaks": 0.2282172868145732, "error": "", "id": 1, "no": "02"}, {"people": "白族", "name": "龙头三弦", "song": "火烧松明楼", "sound": "洱乡之声", "english": "LONGTOU SANXIAN", "place": "大理 · 洱海沿岸", "type": "弹拨乐器", "script": "方块白文", "motif": "蝴蝶纹、洱海水纹、卷草纹", "color": "#213958", "light": "#d7e0ea", "ink": "#273f69", "label": "#f5e9cb", "art": [0.79, -0.5, 1.48, 0], "bg": "#274678", "lead": "一人开口说唱，一人拨动三弦。", "inst": "琴头雕出龙角和龙须，长长的琴杆一直通向下端的共鸣箱。弹奏者用左手按弦，右手拨弦，指尖沿琴弦滑动时，音高便连着变化。琴头的雕饰，也给这件白族三弦留下了好记的名字。", "music": "“火烧松明楼”是大理白族民间流传的火把节起源传说之一。《火烧松明楼》把这段故事带进说唱。听大本曲时，既可以听人物怎样开口，也可以留意三弦怎样在一句唱词的收尾处接过话头。", "culture": "洱海沿岸的白族大本曲，往往只要一张桌子、两条凳子就能开场。唱者手拿扇子或手帕，搭档用三弦伴奏。唱词多用白语，旁白常用汉语。节庆、建房等场合，都能成为讲故事的舞台。", "design": "先从蓝白扎染中取出圆形团花，再把同心的花瓣排进棱角分明的琴箱。琴杆上的卷草纹与蝴蝶纹沿长轴展开，龙须末端只留两点醒目的红。", "pics": [4, 28, 3], "captions": ["大本曲三弦演奏", "蓝白扎染 · 花卉与鱼纹", "龙头三弦实物"], "credit": ["新华网 · 胡妤雅摄", "今日头条 · 白族扎染资料", "云南网"], "links": [["中国非遗网 · 大本曲", "https://www.ihchina.cn/project_details/23505.html"], ["中国非遗网 · 一年一度火把节", "https://www.ihchina.cn/project_details/9509/"], ["文旅头条 · 白族三弦", "https://www.wenlvnews.com/p/5267.html"]], "duration": 110.066667, "bins": [100, 55, 74, 51, 36, 42, 12, 7, 13, 27, 69, 55, 43, 25, 24, 16, 18, 16, 53, 38, 36, 35, 14, 12, 42, 75, 73, 69, 40, 38, 15, 8, 30, 56, 69, 35, 20, 21, 16, 20, 15, 21, 50, 41, 24, 13, 9, 56, 70, 64, 68, 58, 38, 33, 13, 9, 33, 54, 69, 44, 22, 28, 14, 17, 16, 19, 46, 39, 23, 13, 6, 30, 73, 73, 57, 52, 19, 7, 18, 48, 58, 50, 38, 26, 22, 18, 11, 17, 45, 48, 21, 14, 9, 74, 68, 70, 45, 53, 13, 8, 18, 50, 68, 46, 35, 27, 16, 17, 13, 0, 0, 0], "peaks": 0.1748204175711678, "error": "", "id": 2, "no": "03"}, {"people": "纳西族", "name": "苏古笃", "song": "白沙细乐", "sound": "雪山之声", "english": "SUGUDU", "place": "丽江 · 白沙", "type": "弹拨乐器", "script": "东巴文", "motif": "雪山纹、云纹、东巴星象纹", "color": "#872b25", "light": "#f0d8c7", "ink": "#982924", "label": "#701a18", "art": [0.793, -0.7, 4.68, 1], "bg": "#e9b89b", "lead": "在一群吹、拉、弹的乐器里，找一声短促的拨弦。", "inst": "苏古笃是流传在丽江一带的纳西族弹拨乐器。细长的琴颈连接共鸣箱，琴头两侧可见调弦的弦轴。拨弦时，音头很快跳出来，随后一点点消散，和笛声绵长的线条正好相映。", "music": "《白沙细乐》是一套由多个曲目组成的传统音乐，主要采用合奏形式，也与歌舞相伴。苏古笃、横笛、直笛、芦管和胡琴等各有位置。顺着一段旋律听，长音之间的空隙里，常常容得下另一件乐器的回答。", "culture": "丽江是纳西族白沙细乐的传承地，也是东巴文化生长的地方。东巴文中可以看见日月、山川和人的形象。换一个角度看当地的服饰，七星披肩上的一排圆绣片，又把星辰带进了日常穿着。", "design": "海报把琴箱概括为多边形，将东巴文的图形横向排成几行，琴弦从字形之间穿过。琴颈上分散的星象符号，与七星披肩上成组的圆绣片相呼应。", "pics": [6, 32, 19], "captions": ["制琴作坊里的苏古笃", "纳西族七星披肩", "东巴文经卷局部"], "credit": ["小宇宙 · 第61件小众乐器", "云南省文化和旅游厅", "快懂百科 · 东巴文"], "links": [["中国非遗网 · 纳西族白沙细乐", "https://www.ihchina.cn/project_details/12788.html"], ["中国非遗网 · 传承人和凛毅", "https://www.ihchina.cn/ccr_detail/1205.html"]], "duration": 134.907279, "bins": [99, 95, 100, 55, 18, 17, 10, 4, 4, 35, 41, 39, 14, 15, 14, 19, 19, 12, 8, 6, 6, 8, 13, 20, 14, 13, 23, 24, 23, 36, 33, 34, 51, 47, 59, 32, 32, 42, 42, 38, 39, 35, 37, 36, 40, 18, 20, 22, 29, 24, 47, 42, 7, 8, 8, 19, 22, 18, 41, 39, 12, 13, 11, 12, 12, 10, 8, 6, 5, 6, 34, 25, 31, 26, 35, 33, 44, 44, 47, 39, 33, 33, 39, 38, 21, 21, 22, 35, 54, 10, 11, 7, 6, 16, 22, 31, 39, 15, 16, 12, 10, 14, 10, 9, 7, 6, 8, 5, 4, 4, 18, 22], "peaks": 0.07817677118434511, "error": "", "id": 3, "no": "04"}, {"people": "景颇族", "name": "吐良", "song": "目瑙纵歌调", "sound": "景颇之声", "english": "TULIANG", "place": "德宏 · 陇川", "type": "吹管乐器", "script": "景颇文", "motif": "目瑙纹、太阳纹、鹿角纹", "color": "#8c3026", "light": "#eedabd", "ink": "#86352c", "label": "#fff0ca", "art": [1.1, 0, 1, 2], "bg": "#53232b", "lead": "竹管上没有一排指孔，音高怎样改变？", "inst": "横持吐良，从管身的吹孔送气。演奏者将双手放在两端，交替遮住或放开管口，同时改变吹气的力度，利用竹管的泛音吹出高低不同的声音。看照片时，留意演奏者张开的手掌。", "music": "《目瑙纵歌调》的名字指向景颇族的集体歌舞。听这段选曲时，可以把重拍和舞队的顿步联系起来。海报用清亮的竹管意象引出节庆场面，曲目展示的是更广阔的歌舞文化。", "culture": "在德宏景颇族聚居区，目瑙纵歌是人们欢聚歌舞的节日。领舞者带着长队沿既定路线行进，脚下顿步，肩膀随之摆动。参加者一队接着一队，重复的舞步组成不断变化的图形。", "design": "一支吐良横过唇边就能演奏。海报把两支竹管错开并排，形成一长一短的双线构图。目瑙纹和太阳纹环绕管身，织锦里的折线在两支管之间交替出现。", "pics": [10, 38], "captions": ["横吹吐良 · 两手控制管口", "景颇族银泡服饰展示"], "credit": ["中国大百科全书 · 吐良", "项目服饰资料 · 目瑙纵歌盛装"], "links": [["中国非遗网 · 景颇族目瑙纵歌", "https://www.ihchina.cn/ccr_detail/14949/"], ["未来网 · 中国传统乐器之吐良", "https://guoxue.k618.cn/gxzs/201504/t20150402_5911925.htm"]], "duration": 294, "bins": [18, 57, 58, 61, 74, 79, 79, 72, 73, 74, 70, 63, 64, 70, 66, 64, 69, 65, 67, 66, 67, 69, 73, 67, 61, 68, 84, 71, 80, 79, 75, 81, 73, 84, 76, 79, 76, 68, 68, 70, 70, 73, 76, 76, 69, 64, 67, 79, 77, 72, 83, 79, 80, 77, 78, 86, 77, 80, 81, 69, 73, 72, 76, 82, 79, 77, 75, 73, 74, 87, 75, 83, 82, 89, 88, 84, 86, 79, 71, 70, 71, 66, 70, 71, 78, 87, 85, 90, 87, 82, 83, 89, 91, 94, 88, 86, 84, 93, 90, 95, 81, 74, 100, 88, 78, 78, 80, 86, 93, 81, 89, 54], "peaks": 0.16994319466737182, "error": "", "id": 4, "no": "05"}, {"people": "迪庆藏族", "name": "扎木聂", "song": "弦子调", "sound": "高原之声", "english": "ZHAMUNIE", "place": "迪庆 · 德钦", "type": "弹拨乐器", "script": "藏文", "motif": "吉祥八宝纹、莲纹、雪山纹", "color": "#773326", "light": "#e9d4ae", "ink": "#702f23", "label": "#fff0ce", "art": [0.792, -1, 2.7, 2], "bg": "#20334b", "lead": "拨弦的清响与拉弦的长音，各有自己的舞步。", "inst": "扎木聂是藏族弹拨乐器，有多种形制，其中六弦琴尤为常见。左手按弦，右手拨动琴弦，琴身随演奏者的步子起伏。在扎木聂弹唱中，弹琴、唱歌和舞蹈可以由同一个人完成。", "music": "《弦子调》把听者带到藏族弦子歌舞的场景。弦子舞常由拉弦乐器“弦子”引领，歌声和舞步跟着旋律展开。海报把这首曲子与扎木聂并置。弓弦能拉出连绵的乐句，拨弦则带着清晰的音头，两件乐器各有自己的发声方式。", "culture": "迪庆地处滇西北。德钦的藏族村落传承着弦子舞，歌、舞、乐在围成的队伍里相互呼应。建塘一带的藏族服饰则提供了另一种观察角度，从衣襟、织带到层层叠起的色彩，都能看到当地的审美。", "design": "藏文字形顺着琴颈向下延伸，琴箱周围以莲纹和雪山纹围合。将金黄、赭红和深蓝放在相邻的色带里，远看是一面圆形琴箱，近看又能分辨层层纹饰。", "pics": [14, 39, 25], "captions": ["扎木聂弹唱", "香格里拉建塘镇藏族服饰", "藏文书法字样"], "credit": ["国家级非遗 · 藏族扎木聂弹唱", "新浪 · 霓裳迪庆", "快懂百科 · 藏文书法"], "links": [["中国非遗网 · 藏族扎木聂弹唱", "https://www.ihchina.cn/project_details/12733/"], ["中国非遗网 · 弦子舞", "https://www.ihchina.cn/project_details/12930.html"], ["德钦县人民政府 · 藏族弦子舞传承", "https://deqin.gov.cn/xwzx/dqxw/202504/20250422_226399.html"]], "duration": 207.238095, "bins": [67, 90, 91, 100, 97, 76, 93, 79, 64, 85, 93, 94, 88, 79, 81, 79, 75, 76, 84, 60, 75, 78, 71, 79, 69, 78, 73, 75, 66, 70, 81, 73, 67, 70, 70, 67, 61, 52, 65, 70, 59, 52, 68, 57, 55, 75, 91, 89, 87, 78, 76, 73, 76, 75, 83, 59, 74, 79, 72, 78, 66, 80, 72, 74, 65, 70, 80, 72, 66, 65, 72, 66, 78, 90, 95, 98, 93, 80, 93, 74, 69, 84, 94, 94, 89, 77, 81, 76, 72, 74, 82, 58, 69, 75, 68, 77, 66, 79, 73, 72, 63, 71, 80, 72, 65, 69, 73, 68, 73, 75, 69, 75], "peaks": 0.07133128114614784, "error": "", "id": 5, "no": "06"}];
+const $=id=>document.getElementById(id),each=(s,cb)=>document.querySelectorAll(s).forEach(cb),doc=document,body=doc.body,
+media=$('audio'),assets=JSON.parse($('assets').textContent),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+$('assets').remove();
+const elIcon=k=>'<svg class="icon" aria-hidden="true"><use href="#'+k+'"/></svg>';
+const setIcon=(el,k)=>el.querySelector('use').setAttribute('href','#'+k);
+const mm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+const mod=n=>(n%6+6)%6;
+let index=-1,view='home',reading=-1,serial=0,oldslot=[],seekLock=false,noticeTimer=0,loadCount=0,drag=null,clickBlock=0,frame;
+const dest=()=>tracks[index];
+function flash(t){clearTimeout(noticeTimer);$('notice').textContent=t;$('notice').classList.add('show');noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),1800)}
+function animate(e,from,ms=420){if(!reduced.matches)e.animate([from,{opacity:1,transform:'none'}],{duration:ms,easing:'cubic-bezier(.2,.75,.3,1)'})}
+function disk(a,real=false){
+ const id='label'+(++serial),i=a.id,top='YUNLING MUSIC INSTRUMENTS     •     '+a.english+'     /     '+a.no,
+  bottom='云 岭 声 器     ·     '+a.people.split('').join(' ')+'     ·     '+a.sound.split('').join(' '),
+  [aw,x,y,r]=a.art,
+  c=['#fac7aa','#ffc590','#cbd4e7','#971611','#ffdea3','#e7ba7b'][i];
+ const name=a.name.split('').map((ch,j)=>'<text x="233" y="'+(293+j*(a.name.length===4?78:92))+'" font-weight="650" font-size="'+(a.name.length===4?72:84)+'" text-anchor="middle" font-family="var(--song)">'+ch+'</text>').join('');
+ return '<div class="cd" style="--ground:'+a.bg+';--label:'+a.label+';--aw:'+aw*100+'%;--x:'+x+'%;--y:'+y+'%;--r:'+r+'deg"><div class="face"><img draggable="false" class="water" src="'+assets['pattern'+i]+'" alt=""><div class="surface"></div><div class="texture"></div><img draggable="false" alt="" class="record-art" src="'+assets['art'+i]+'"><svg class="label" viewBox="0 0 1000 1000" aria-hidden="true"><defs><path id="'+id+'a" d="M48 500a452 452 0 0 1 904 0"/><path id="'+id+'b" d="M30 500a470 470 0 0 0 940 0"/></defs><g font-size="22" font-weight="500" style="letter-spacing:5px"><text text-anchor="middle"><textPath href="#'+id+'a" startOffset="32%">'+top+'</textPath></text><text text-anchor="middle" style="letter-spacing:8px"><textPath href="#'+id+'b" startOffset="68%">'+bottom+'</textPath></text></g><circle cx="500" cy="500" r="480" stroke="currentColor" stroke-width="1.8" fill="none" opacity=".62"/>'+name+'<g transform="translate(735,687)" text-anchor="middle"><text font-size="90" fill="'+c+'" font-family="Times New Roman" font-style="italic">'+a.no+'</text><path d="M-70 16H70" stroke="currentColor" stroke-width="2"/><text y="55" font-size="25" letter-spacing="4">'+a.people+'</text><text y="94" font-size="20" letter-spacing="3">YL · '+mm(a.duration)+'</text></g></svg></div><div class="silk"></div><div class="reflex"></div><div class="hub"></div></div>'+(real?'<svg class="ring" viewBox="0 0 1000 1000"><path d="M819 152C682 16 420 5 237 119S-27 488 70 701S451 1055 710 926C925 819 1013 551 935 330C850 96 562-18 320 66C112 139 6 376 46 593C88 816 315 995 561 965C805 936 987 718 961 450C942 262 793 78 591 41" /><path d="M200 141C38 256-47 566 120 782C276 984 571 1056 806 839" stroke-width="3.7"/><path d="M785 123C612-13 333 3 179 197M933 294C1018 516 939 716 853 817" stroke-width="1.3"/></svg>':'')
+}
+$('shelf').innerHTML=tracks.map(a=>'<button type="button" class="disc" data-do="disc" data-i="'+a.id+'">'+disk(a,true)+'</button>').join('');
+const records=Array.from($('shelf').children);
+function compact(){return (innerWidth<760||innerWidth/innerHeight<.84)&&!(innerHeight<=485&&innerWidth/innerHeight>=1.25)}
+function arrange(dx=0,instant=false){
+ if(view!=='home')return;
+ const w=$('home').clientWidth,h=$('home').clientHeight,sm=compact(),top=$('head').offsetHeight,
+ foot=$('player').getBoundingClientRect().top,mid=sm?(foot+Math.min(h*.34,top+172))/2:h*.469,
+ d=sm?Math.min(w*.766,(foot-top-135)*.90):Math.min(w*.348,(foot-mid-20)*1.93,(mid-top-12)*2.03),
+ size=Math.max(sm?172:h<430?146:202,d),rise=sm?Math.min(45,size*.16):Math.max(0,Math.min(size*.245,mid-top-.54*size-8));
+ $('shelf').style.setProperty('--diam',size+'px');$('shelf').style.setProperty('--mid',mid+'px');
+ let p=[[-2.14,.435,.54],[-1.52,.39,.644],[-.85,.245,.79],[0,0,1],[1.043,-.252,1.178],[2.268,-.55,1.4],[3.65,-.87,1.55]];
+ records.forEach((e,i)=>{
+ let s=mod(i-index+3)-3;if(s===-3&&oldslot[i]>0)s=3;
+ let curr=p[s+3],t=curr[0]+dx,dy=curr[1],z=curr[2];
+ if(sm){dy*=.57;t*=1.005;z=s===0?1:z*.93}
+ let xx=t*size,yy=(s<0?dy*size:dy*rise*4)-dx*size*.23;
+ if(s<0&&!sm){let low=$('description').getBoundingClientRect().bottom;yy=Math.max(yy,Math.min(foot+28-mid-size*z*.46,low+size*z*.468+22-mid))}
+ if(h<=485&&w/h>=1.25&&s<0)yy=Math.min(yy,foot-12-mid-size*z*.485);
+ if(!sm&&s>0)yy=Math.max(yy,top+13+size*z*.476-mid);
+ if(instant||(oldslot[i]!=null&&Math.abs(s-oldslot[i])>3)){e.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.transition=''))}
+ const angle=s<0?Math.max(-.18,-.114+s*.022):-.115-s*.015;
+ e.style.transform='translate3d('+xx.toFixed(2)+'px,'+yy.toFixed(2)+'px,0) matrix(1,'+angle+','+angle+',.925,0,0) scale('+z+')';
+ e.style.zIndex=8-Math.abs(s);e.style.opacity=Math.abs(s)===3?0:1;e.style.pointerEvents=Math.abs(s)===3?'none':'auto';e.classList.toggle('active',s===0);
+ e.tabIndex=s===0?0:-1;e.setAttribute('aria-label',(s===0?'打开图鉴':'切换唱片')+' · '+tracks[i].people+' · '+tracks[i].name+' · '+tracks[i].song);oldslot[i]=s;
+ })
+}
+function details(a){
+ $('description').innerHTML='<div class="eyeline"><span class="counter">'+a.no+' <em>/ 06</em></span>'+a.sound+'</div><h1>'+a.name+'</h1><div class="facts"><div class="fact"><span>民族</span><b>'+a.people+'</b></div><div class="fact"><span>类别</span><b>'+a.type+'</b></div><div class="fact"><span>地域</span><b>'+a.place+'</b></div></div><button class="enter" data-do="current">'+elIcon('read')+'阅读图鉴</button>';
+ if(view==='home'){animate($('description'),{opacity:0,transform:'translateY(10px)'});animate($('title'),{opacity:0,transform:'translateY(10px)'})}
+}
+function ticker(){
+ const a=dest();if(!a)return;const d=Number.isFinite(media.duration)?media.duration:a.duration,t=seekLock?+$('seek').value:media.currentTime||0,r=Math.min(t/d,1)||0;
+ if(!seekLock)$('seek').value=t;
+ $('elapsed').textContent=mm(t);$('seek').setAttribute('aria-valuetext',mm(t)+' / '+mm(d));$('duration').textContent=mm(d);
+ $('timeline').style.setProperty('--played',r*100+'%');
+ const bars=$('wave').children;
+ for(let i=0;i<bars.length;i++)bars[i].classList.toggle('heard',i<r*bars.length)
+}
+function playState(){
+ let p=!media.paused&&!media.ended;
+ body.classList.toggle('playing',p);setIcon($('start'),p?'pause':'play');$('start').setAttribute('aria-label',p?'暂停':'播放');$('start').title=(p?'暂停':'播放')+'《'+dest().song+'》';
+ each('[data-do=listen]',e=>{const z=+e.dataset.i===index&&p;e.innerHTML=elIcon(z?'pause':'play')+(z?'暂停播放':'聆听选曲')});
+ each('[data-record]',e=>{e.classList.toggle('active',+e.dataset.record===index)});
+ each('.musicDisc',e=>e.setAttribute('aria-label',+e.dataset.i===index&&p?'暂停播放':'播放选曲'));
+ each('#entries .row',e=>{let active=+e.dataset.i===index;e.classList.toggle('selected',active);if(active)e.setAttribute('aria-current','true');else e.removeAttribute('aria-current')});
+}
+
+async function play(){
+  const count=loadCount;
+  try{ await media.play() }
+  catch(e){
+   if(count!==loadCount || e.name==='AbortError'){ playState(); return }
+   if(e.name==='NotAllowedError'){ flash('请点击唱片或播放键开始播放'); playState(); return }
+   media.addEventListener('canplay',()=>{ if(count===loadCount) media.play().catch(()=>{}) },{once:true});
+  }
+  playState()
+}
+function change(n,autoplay=!media.paused,instant=false){
+ n=mod(n);if(index===n){if(autoplay&&media.paused)play();return}
+ loadCount++;index=n;let a=dest();seekLock=false;
+ media.pause();media.src=assets['sound'+n];media.load();
+ doc.documentElement.style.setProperty('--accent',a.ink);doc.documentElement.style.setProperty('--pale',a.light);
+ $('title').textContent=a.song;$('by').textContent=a.people+' · '+a.name;
+ $('wave').innerHTML=a.bins.map(b=>'<b style="height:'+Math.max(6,b)+'%"></b>').join('');
+ $('seek').max=a.duration;details(a);arrange(0,instant);ticker();playState();if(autoplay)play();
+}
+function toggle(){if(media.paused)play();else media.pause()}
+function step(k,auto=!media.paused){change(index+k,auto);if(view==='detail')route('detail',index,true)}
+media.onloadedmetadata=()=>{$('seek').max=Number.isFinite(media.duration)?media.duration:dest().duration;ticker()};
+media.ontimeupdate=ticker; media.onplay=media.onpause=playState;
+media.onended=()=>{if(view==='detail'){change(index+1,true)}else step(1,true)};
+media.onerror=()=>flash('音频读取失败，请刷新页面重试。');
+$('seek').oninput=e=>{seekLock=true;ticker()};
+$('seek').onchange=e=>{const time=+e.target.value;seekLock=false;media.currentTime=time;ticker()};
+$('seek').onpointercancel=()=>{seekLock=false;ticker()};
+function volume(){let v=media.muted?0:media.volume;$('volume').value=v;$('volume').style.setProperty('--vol',v*100+'%');setIcon($('speaker'),v>0?'sound':'mute');$('speaker').setAttribute('aria-label',v?'静音':'恢复声音')}
+media.onvolumechange=volume;media.volume=.7;volume();
+$('volume').oninput=e=>{media.muted=false;media.volume=+e.target.value;volume()};
+function loop(){media.loop=!media.loop;$('repeatBtn').setAttribute('aria-pressed',media.loop);$('repeatBtn').title=media.loop?'单曲循环，点击切换至列表循环':'列表循环，点击切换至单曲循环';flash(media.loop?'单曲循环':'列表循环')}
+let lastWheel=0,wheelSum=0,lastScroll=0;
+function modal(){return doc.querySelector('dialog[open]')}
+const stage=$('stage');
+window.addEventListener('wheel',e=>{
+ if(view!=='home'||modal()||e.ctrlKey)return;
+ e.preventDefault();let t=performance.now(),speed=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?27:1);
+ if(t-lastScroll>200)wheelSum=0;
+ lastScroll=t;if(t-lastWheel<520)return;
+ wheelSum+=speed;if(Math.abs(wheelSum)<28)return;
+ step(Math.sign(wheelSum));lastWheel=t;wheelSum=0
+},{passive:false});
+stage.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)drag={x:e.clientX,y:e.clientY,id:e.pointerId,start:performance.now(),move:false}});
+window.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id||view!=='home')return;
+ let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.move&&Math.hypot(dx,dy)<7)return;
+ if(!drag.move){stage.setPointerCapture(e.pointerId);drag.move=true;}stage.classList.add('drag');
+ arrange(Math.min(.55,Math.max(-.55,(dx-dy*.4)/records[index].offsetWidth*.8)))
+});
+function finish(e){
+ const t=drag;if(!t||t.id!==e.pointerId)return;drag=null;
+ if(t.move){
+ clickBlock=performance.now()+240;stage.classList.remove('drag');
+ const d=e.clientX-t.x-(e.clientY-t.y)*.42;
+ if(Math.abs(d)>Math.min(45,innerWidth*.075)&&e.type!=='pointercancel')step(d<0?1:-1);else arrange()
+ }}
+window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
+window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>arrange(0,true))});
+function list(){
+ if(!$('entries').children.length)$('entries').innerHTML=tracks.map(a=>'<button class="row" data-do="pick" data-i="'+a.id+'"><div class="disc">'+disk(a)+'</div><span><strong>'+a.song+'</strong><small>'+a.people+' · '+a.name+'</small></span><time>'+mm(a.duration)+'</time></button>').join('');
+ playState();$('catalog').showModal()
+}
+function light(key,alt){
+ $('picCaption').textContent=alt;$('large').src=assets[key];$('large').alt=alt;$('light').classList.remove('zoom');$('zoomBtn').textContent='放大';$('viewer').showModal();
+}
+let pan=null,panLock=0;
+$('large').addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='mouse'||e.button!==0||!$('light').classList.contains('zoom'))return;
+ e.preventDefault();let panel=$('light');pan={id:e.pointerId,x:e.clientX,y:e.clientY,sx:panel.scrollLeft,sy:panel.scrollTop};
+ $('large').setPointerCapture(e.pointerId)
+});
+$('large').addEventListener('pointermove',e=>{
+ if(!pan||pan.id!==e.pointerId)return;
+ let dx=e.clientX-pan.x,dy=e.clientY-pan.y;
+ if(Math.hypot(dx,dy)>3||pan.moved){pan.moved=true;$('light').scrollTo(pan.sx-dx,pan.sy-dy)}
+});
+function stopPan(){if(pan?.moved)panLock=performance.now()+110;pan=null}
+$('large').addEventListener('pointerup',stopPan);$('large').addEventListener('pointercancel',stopPan);
+function zoom(e){
+ if(performance.now()<panLock)return;
+ let wrap=$('light'),image=$('large'),rect=image.getBoundingClientRect(),f=e.target===image&&(e.clientX||e.clientY),
+ x=f?(e.clientX-rect.x)/rect.width:.5,y=f?(e.clientY-rect.y)/rect.height:.5;
+ let z=wrap.classList.toggle('zoom');$('zoomBtn').textContent=z?'适应窗口':'放大';
+ wrap.scrollTo(z?x*image.offsetWidth-wrap.clientWidth/2:0,z?y*image.offsetHeight-wrap.clientHeight/2:0)
+}
+$('catalog').addEventListener('click',e=>{if(e.target===$('catalog')&&e.clientX>$('catalog').getBoundingClientRect().right)$('catalog').close()});
+$('light').addEventListener('click',e=>{if(e.target===$('light'))$('viewer').close()});
+$('viewer').onclose=()=>{$('large').removeAttribute('src')};
+let pending=0;
+function route(v,n=index,replace=false){
+ clearTimeout(pending);
+ let old=view;
+ if(v==='detail'&&n!==index)change(n);
+ if(v==='home'&&n!==index)change(n);
+ view=v;reading=v==='detail'?n:-1;
+ let home=v==='home',url='#'+v+(v==='detail'?'-'+n:'');
+ if(location.hash!==url)try{if(replace)history.replaceState(null,'',url);else history.pushState(null,'',url)}catch{location.hash=url}
+ const show=()=>{
+ body.dataset.view=v;$('home').hidden=!home;$('reader').hidden=home;
+ doc.title='云岭声器 · '+(v==='detail'?tracks[n].people+' · '+tracks[n].name:({home:'唱片馆',gallery:'海报展',about:'关于项目'})[v]);
+ each('nav button',b=>{if(b.dataset.do===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ $('reader').innerHTML=home?'':v==='detail'?article(tracks[n]):v==='gallery'?gallery():about();
+ window.scrollTo(0,0);
+ if(home){$('shelf').getAnimations().forEach(a=>a.cancel());arrange(0,true);if(old!=='home')animate($('shelf'),{opacity:0,transform:'translateY(14vh) scale(.96)'},640)}
+ else{$('reader').focus({preventScroll:true});animate($('reader'),{opacity:0,transform:'translateY(38px)'},620)}
+ playState()
+ };
+ if(old==='home'&&!home&&!reduced.matches&&!$('home').hidden){
+ $('shelf').animate([{transform:'none',opacity:1},{transform:'translateY(48vh) scale(1.04)',opacity:0}],{duration:365,fill:'forwards',easing:'cubic-bezier(.65,.01,.8,.7)'});
+ $('description').animate([{opacity:1},{opacity:0}],{duration:345});pending=setTimeout(show,348)
+ }else show()
+}
+function fromHash(){
+ const m=location.hash.match(/^#(detail-([0-5])|gallery|about|home)$/);
+ route(m?(m[2]!=null?'detail':m[1]):'home',m&&m[2]!=null?+m[2]:Math.max(index,0),true)
+}
+window.addEventListener('popstate',fromHash);
+doc.addEventListener('click',e=>{
+ let b=e.target.closest('[data-do]');if(!b)return;let k=b.dataset.do,i=Number(b.dataset.i);
+ switch(k){
+ case 'home':case 'gallery':case 'about':route(k);break;
+ case 'detail':route('detail',i);break;
+ case 'current':route('detail',index);break;
+ case 'disc':if(performance.now()<clickBlock)return;if(index===i)route('detail',i);else change(i);break;
+ case 'catalog':list();break;
+ case 'pick':$('catalog').close();if(view==='detail')route('detail',i);else route('home',i);break;
+ case 'close':modal()?.close();break;
+ case 'version':compareImage(i,b.dataset.mode);break;
+ case 'picture':light(b.dataset.key,b.dataset.caption);break;
+ case 'zoom':zoom(e);break;
+ case 'prev':step(-1);break;
+ case 'next':step(1);break;
+ case 'play':toggle();break;
+ case 'songDisc':case 'listen':if(index===i)toggle();else change(i,true);break;
+ case 'sound':if(media.volume===0){media.volume=.7;media.muted=false}else media.muted=!media.muted;volume();break;
+ case 'repeat':loop();break;
+ }
+});
+doc.addEventListener('keydown',e=>{
+ if(modal()||e.target.matches('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='Escape'&&view!=='home')route('home');
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(!e.repeat)step(e.key==='ArrowRight'?1:-1)}
+ if(e.key===' '&&!e.target.matches('button:focus-visible,summary,a')){e.preventDefault();if(!e.repeat)toggle()}
+ if(e.key==='Enter'&&view==='home'&&!e.target.matches('button,a,summary'))route('detail')
+});
+change(0,false,true);fromHash();doc.fonts.ready.then(()=>arrange(0,true));
+function photo(key,caption,cls='',note=''){
+ return '<figure class="'+cls+'"><button class="pic" data-do="picture" data-key="'+key+'" data-caption="'+caption+'" aria-label="放大查看'+caption+'"><img src="'+assets[key]+'" alt="'+caption+'">'+elIcon('expand')+'</button><figcaption>'+caption+(note?'<small>'+note+'</small>':'')+'</figcaption></figure>'
+}
+function poster(t,cls=''){return photo('poster'+t.id,t.people+' · '+t.name+'　系列海报',cls)}
+function imageOf(t,n,cls){return photo('photo'+t.id+'-'+n,t.captions[n],cls,t.credit[n])}
+function anchor(name,label){return '<button data-do="'+name+'">'+label+'</button>'}
+function links(t){return '<details class="sources"><summary>资料与图像出处</summary><div class="sourceLayout"><div><h3>延伸阅读（联网）</h3>'+t.links.map(x=>'<a target="_blank" rel="noopener noreferrer" href="'+x[1]+'">'+x[0]+'</a>').join('')+'</div><div><h3>图像与选曲</h3>'+t.captions.map((s,n)=>'<p>'+s+'　'+t.credit[n]+'</p>').join('')+'<p>海报、草图与纹样　云岭声器项目组</p><p>配乐按本系列的曲目表选配。曲名沿用收录文件名，乐器图示与录音编制分开介绍。</p></div></div></details>'}
+function section(tag,h,p){return '<div class="copy"><div class="tag">'+tag+'</div><h2>'+h+'</h2><p>'+p+'</p></div>'}
+function head(eyebrow,h,txt=''){return '<div class="opening"><div class="overline">'+eyebrow+'</div><h1>'+h+'</h1>'+(txt?'<p>'+txt+'</p>':'')+'</div>'}
+function compareImage(i,mode){
+ const t=tracks[i],f=doc.querySelector('.versions .pic'),cap=t.people+' · '+t.name+'　'+(mode==='draft'?'构图草图':'系列海报'),key=mode+i;
+ f.dataset.caption=cap;f.dataset.key=key;f.setAttribute('aria-label','放大查看'+cap);f.firstElementChild.src=assets[key];f.firstElementChild.alt=cap;
+ f.nextElementSibling.textContent=cap;
+ each('[data-do="version"]',b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ animate(f.firstElementChild,{opacity:.4,transform:'scale(1.015)'},300)
+}
+function versions(t){return '<div class="versions"><div class="tabSwitch" role="group" aria-label="切换草图和成稿"><button data-do="version" data-mode="draft" data-i="'+t.id+'" aria-pressed="false">草图</button><button data-do="version" data-mode="poster" data-i="'+t.id+'" aria-pressed="true">成稿</button></div>'+poster(t,'original')+'</div>'}
+function article(t){
+ const i=t.id,nx=tracks[mod(i+1)],name=t.people+' · '+t.name;
+ const listen='<button class="listen" data-do="listen" data-i="'+i+'"></button>';
+ const tag=i===1?'牛头纹与太阳纹':'字形提取';
+ return '<article class="readpage p'+i+'" style="--tone:'+t.ink+';--tint:'+t.light+'">'+
+ '<div class="subnav">'+anchor('home','唱片馆')+'<span>'+t.no+' / 06　'+t.sound+'</span>'+anchor('gallery','海报展')+'</div>'+
+ head(t.people,t.name,t.lead)+
+ '<div class="spec"><div><span>地域</span>'+t.place+'</div><div><span>类别</span>'+t.type+'</div><div><span>选曲</span>'+t.song+'</div></div>'+
+ '<div class="actions">'+listen+'<button data-do="picture" data-key="poster'+i+'" data-caption="'+name+' · 海报原图">'+elIcon('expand')+'查看海报</button></div>'+
+ '<section class="heroRow">'+imageOf(t,0,'firstShot')+'<div class="passage">'+section('乐器',t.name,t.inst)+'</div></section>'+
+ '<section class="musicStory"><div class="soundPlate"><button data-do="songDisc" data-i="'+i+'" class="musicDisc" aria-label="播放选曲"></button><div class="disc mini disc'+i+'" data-record="'+i+'">'+disk(t)+'</div></div>'+
+ '<div class="musicText">'+section('选曲　/　'+mm(t.duration),'《'+t.song+'》',t.music)+listen+'</div></section>'+
+ '<section class="culture"><div class="passage">'+section('民族',t.people,t.culture)+'</div><div class="photos">'+
+ (t.pics.length>1?imageOf(t,1,'field'):photo('letter1','装饰图案 · 牛头纹与太阳纹','field wa'))+
+ (t.pics.length>2?imageOf(t,2,'inset'):'')+
+ '</div></section><section class="print">'+versions(t)+'<div class="make">'+section('海报设计　/　'+t.sound,'字塑器，纹载声',t.design)+'<div class="specimen">'+
+ photo('pattern'+i,i===5?'彩条围裙配色提取':i===0?'孔雀纹与菱形纹':'纹样提取','swatch')+(i===1?photo('art1','木鼓 · 插图提取','swatch'):photo('letter'+i,t.script+' · 字形提取','swatch'))+
+ '</div><div class="metaRow"><span>民族文字</span>'+t.script+'</div><div class="metaRow"><span>传统纹样</span>'+t.motif+'</div></div></section>'+
+ links(t)+'<button class="nextEntry" data-do="detail" data-i="'+nx.id+'"><small>下一篇　 /　 '+nx.people+'</small><strong>'+nx.name+'</strong><div class="disc">'+disk(nx)+'</div></button></article>'
+}
+function gallery(){
+ return '<article class="wall">'+head('云岭声器　 /　 系列作品','海报展','字塑器，纹载声')+
+ '<div class="grid">'+tracks.map(t=>'<section><button class="printZoom" data-do="picture" data-key="poster'+t.id+'" data-caption="'+t.people+' · '+t.name+'　原版海报" aria-label="放大'+t.name+'海报"><img alt="'+t.people+' · '+t.name+'系列海报" src="'+assets['poster'+t.id]+'">'+elIcon('expand')+'</button><div class="under"><button class="linkHead" data-do="detail" data-i="'+t.id+'"><h2>'+t.name+'</h2><span>'+t.people+'　/　'+t.song+'</span></button><button data-do="detail" data-i="'+t.id+'" class="enter">'+elIcon('read')+'阅读图鉴</button></div></section>').join('')+'</div></article>'
+}
+function about(){
+ return '<article class="about">'+head('云南少数民族非遗器乐文化活化设计','云岭声器','字塑器，纹载声')+
+ '<div class="intro">一支竹管，一段木头，几根弦。<br>声音离开乐器之后，怎样留在纸上？</div>'+
+ '<div class="projectSplit">'+photo('map','云南六个民族的代表地域 · 项目示意图','relief')+'<div>'+section('选题与地域','六种声音的来处','我们从云南的民族音乐中选择六件乐器。选取时先看它与当地生活的联系，再看形制和发声方式的差异，最后看文字、织物与装饰能否在乐器轮廓中相互呼应。')+'<p>沧源的木鼓舞、洱海边的大本曲、丽江的白沙细乐，分别把人带进歌场、说唱和合奏。两件吹管、三件弹拨和一件打击乐器，也让这组海报有了各自的长短与轻重。</p><small>图中标出的是本项目关注的地点，各民族的分布范围更广。</small></div></div>'+
+ '<div class="designStep"><div>'+section('从实物到图形','一件乐器的三种线索','以葫芦丝为例，先沿实物找到气斗、竹管和按音孔的位置，再从傣文与织锦提取曲线和菱形。字形贴合竹管，纹样绕过葫芦的弧面。六张海报共用同一套网格，各自保留不同的色彩与装饰。')+'</div>'+
+ '<div class="study">'+imageOf(tracks[0],0,'objectRef')+'<div>'+photo('letter0','字形 · 傣泐文')+photo('pattern0','纹样 · 孔雀与菱形')+'</div>'+photo('art0','乐器插图 · 葫芦丝','drawn')+'</div></div>'+
+ '<div class="projectFoot"><span>25 级视传编排设计　 /　 许志豪　王昌远</span>'+anchor('gallery','查看系列海报')+'</div></article>'
+}
+
+</script>
+</body></html>
